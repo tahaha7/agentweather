@@ -1,35 +1,3 @@
-"""Historical backfill for AgentWeather (Module 3).
-
-Pulls a year of past hourly Karachi weather + AQI from the Open-Meteo
-archive APIs, so training has real history instead of only the hours
-collected live since Module 2. Live ingestion (Module 2) uses
-OpenWeather; history uses the Open-Meteo archive because OpenWeather's
-timemachine endpoint returns one hour per call, so a year of hourly
-history would take 8,760 calls, and it carries no precipitation, UV
-index or rain probability at all.
-
-Run it once (defaults cover the year before live collection started):
-    python -m src.backfill.backfill
-    python -m src.backfill.backfill --start 2025-01-01 --end 2025-12-31
-
-Files it writes (both git-ignored, see .gitignore):
-    data/raw/backfill_YYYYMMDD_HHMMSS.json  raw API replies, one per run
-    data/processed/backfill_features.csv    cleaned hourly rows + targets
-
-Targets: every metric also gets a *_target column holding the value
-24 hours ahead, so Module 6 can train on it directly. The newest 24
-hours have no target yet (nothing 24h ahead of them in this file) and
-are for forecasting only.
-
-Two things to know about the archive data:
-- It has no UV index or rain probability (the API returns them empty),
-  so those two columns stay blank here. Live collection from Module 2
-  is how that history gets built.
-- It is reanalysis data, not the forecast API, so values for the same
-  hour can differ slightly from live rows. That is why it is kept in
-  its own file instead of merged into hourly_features.csv.
-"""
-
 import argparse
 import json
 import sys
@@ -41,7 +9,6 @@ import requests
 
 from src.ingestion.ingest import build_frame, clean_and_featurise
 
-# Karachi, the city picked for this project
 LAT = 24.8607
 LON = 67.0011
 TIMEZONE = "Asia/Karachi"
@@ -49,7 +16,6 @@ TIMEZONE = "Asia/Karachi"
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 AIR_QUALITY_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 
-# Same variables as Module 2, so the columns match hourly_features.csv.
 ARCHIVE_VARS = [
     "temperature_2m",
     "relative_humidity_2m",
@@ -66,12 +32,9 @@ RAW_DIR = ROOT / "data" / "raw"
 PROCESSED_DIR = ROOT / "data" / "processed"
 PROCESSED_FILE = PROCESSED_DIR / "backfill_features.csv"
 
-# Live collection started 17 Nov 2026, so the default backfill ends the
-# day before and never overlaps it.
 DEFAULT_END = date(2026, 11, 16)
 DEFAULT_START = DEFAULT_END - timedelta(days=364)
 
-# The six metrics, as columns in the cleaned frame, that get a target.
 TARGET_COLS = [
     "aqi",
     "temperature",
@@ -113,12 +76,6 @@ def fetch_air_quality(start, end):
 
 
 def to_onecall_shape(archive):
-    """Reshape the archive reply into the One Call hourly shape that
-    Module 2's build_frame expects, so both modules share one frame
-    builder and the columns match. Two conversions to know about:
-    archive wind is already km/h, build_frame expects m/s (it converts
-    back), so divide by 3.6 here; pop and uvi are passed as None so
-    they stay honestly blank instead of becoming fake zeros."""
     hourly = archive["hourly"]
     out = []
     for i, t in enumerate(hourly["time"]):
@@ -139,11 +96,6 @@ def to_onecall_shape(archive):
 
 
 def to_air_pollution_shape(air_quality):
-    """Reshape the archive air-quality reply into the Air Pollution
-    shape build_frame expects. AQI is computed from PM2.5 by
-    build_frame (same EPA conversion as Module 2), so the OpenWeather
-    1-5 scale column is left blank here — the archive has no such
-    value."""
     hourly = air_quality["hourly"]
     out = []
     for i, t in enumerate(hourly["time"]):
@@ -162,15 +114,12 @@ def to_air_pollution_shape(air_quality):
 
 
 def add_targets(df):
-    """Shift each metric 24 hours ahead into a *_target column. Rows in
-    the newest 24 hours get no target and are forecast-only."""
     for col in TARGET_COLS:
         df[f"{col}_target"] = df[col].shift(-24)
     return df
 
 
 def check_hours(df, start, end):
-    """Report any missing hours in the range, so gaps are visible."""
     expected = pd.date_range(
         start=pd.Timestamp(start, tz=TIMEZONE),
         end=pd.Timestamp(end, tz=TIMEZONE) + pd.Timedelta(hours=23),
@@ -201,18 +150,11 @@ def main():
     archive = fetch_archive(args.start, args.end)
     air_quality = fetch_air_quality(args.start, args.end)
 
-    # No AQICN token for the past, so pass None like Module 2 does when
-    # the token is not set. build_frame and clean_and_featurise are
-    # shared with Module 2, so both files end up with the same columns.
     df, missing_before = clean_and_featurise(
         build_frame(
             to_onecall_shape(archive), to_air_pollution_shape(air_quality), None
         )
     )
-    # clean_and_featurise counts every NaN it sees, including the two
-    # archive-empty columns, so only count values that actually got a
-    # value from the fill. (uv_index / rain_probability stay object
-    # dtype when fully empty, so count them by name, not by dtype.)
     numeric_cols = [
         "temperature",
         "humidity",
