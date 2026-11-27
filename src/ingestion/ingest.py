@@ -1,6 +1,6 @@
 """Hourly ingestion for AgentWeather (Module 2).
 
-Pulls Karachi weather + AQI from Open-Meteo, fuses in AQICN ground-station
+Pulls Karachi weather + AQI from OpenWeather, fuses in AQICN ground-station
 AQI when a token is set, cleans the data, builds features, and saves it.
 
 Run it once an hour:
@@ -25,27 +25,29 @@ LAT = 24.8607
 LON = 67.0011
 TIMEZONE = "Asia/Karachi"
 
-FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
-AIR_QUALITY_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
+# One Call 3.0 needs a subscription (free 1,000 calls/day, card on file).
+# The air-pollution API works on the plain free key, no subscription.
+ONECALL_URL = "https://api.openweathermap.org/data/3.0/onecall"
+AIR_POLLUTION_URL = "https://api.openweathermap.org/data/2.5/air_pollution/forecast"
 AQICN_URL = "https://api.waqi.info/feed/geo:{lat};{lon}/"
-
-# Forecast API gives us all of these; the archive API has no UV index or
-# rain probability, so live collection is how that history gets built.
-FORECAST_VARS = [
-    "temperature_2m",
-    "relative_humidity_2m",
-    "precipitation",
-    "precipitation_probability",
-    "wind_speed_10m",
-    "wind_direction_10m",
-    "uv_index",
-]
-AIR_QUALITY_VARS = ["us_aqi", "pm2_5", "pm10"]
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / "data" / "raw"
 PROCESSED_DIR = ROOT / "data" / "processed"
 PROCESSED_FILE = PROCESSED_DIR / "hourly_features.csv"
+
+# EPA breakpoints: PM2.5 (ug/m3) -> US AQI. OpenWeather reports AQI on its
+# own 1-5 scale, so PM2.5 is converted here to keep the US AQI column
+# the project already uses.
+PM25_BREAKPOINTS = [
+    (0.0, 12.0, 0, 50),
+    (12.1, 35.4, 51, 100),
+    (35.5, 55.4, 101, 150),
+    (55.5, 150.4, 151, 200),
+    (150.5, 250.4, 201, 300),
+    (250.5, 350.4, 301, 400),
+    (350.5, 500.4, 401, 500),
+]
 
 
 def load_env():
@@ -58,28 +60,24 @@ def load_env():
         pass
 
 
-def fetch_forecast():
+def fetch_onecall(key):
+    """Current + 48-hour forecast from One Call 3.0, metric units."""
     params = {
-        "latitude": LAT,
-        "longitude": LON,
-        "hourly": ",".join(FORECAST_VARS),
-        "forecast_days": 2,
-        "timezone": TIMEZONE,
+        "lat": LAT,
+        "lon": LON,
+        "exclude": "minutely,daily,alerts",
+        "units": "metric",
+        "appid": key,
     }
-    r = requests.get(FORECAST_URL, params=params, timeout=30)
+    r = requests.get(ONECALL_URL, params=params, timeout=30)
     r.raise_for_status()
     return r.json()
 
 
-def fetch_air_quality():
-    params = {
-        "latitude": LAT,
-        "longitude": LON,
-        "hourly": ",".join(AIR_QUALITY_VARS),
-        "forecast_days": 2,
-        "timezone": TIMEZONE,
-    }
-    r = requests.get(AIR_QUALITY_URL, params=params, timeout=30)
+def fetch_air_pollution(key):
+    """Hourly air-pollution forecast (AQI 1-5, PM2.5, PM10)."""
+    params = {"lat": LAT, "lon": LON, "appid": key}
+    r = requests.get(AIR_POLLUTION_URL, params=params, timeout=30)
     r.raise_for_status()
     return r.json()
 
@@ -102,25 +100,66 @@ def fetch_aqicn(token):
     return None
 
 
-def build_frame(forecast, air_quality, aqicn_aqi):
-    """Merge the two Open-Meteo replies on the hourly timestamp."""
-    weather = pd.DataFrame(forecast["hourly"])
-    aqi = pd.DataFrame(air_quality["hourly"])
-    df = weather.merge(aqi, on="time", how="outer")
-    df["time"] = pd.to_datetime(df["time"])
-    df = df.sort_values("time").reset_index(drop=True)
-    df = df.rename(
-        columns={
-            "temperature_2m": "temperature",
-            "relative_humidity_2m": "humidity",
-            "precipitation_probability": "rain_probability",
-            "wind_speed_10m": "wind_speed",
-            "wind_direction_10m": "wind_direction",
-            "us_aqi": "aqi",
-        }
-    )
+def pm25_to_us_aqi(pm25):
+    """US AQI from a PM2.5 reading, EPA breakpoints. Caps at 500."""
+    if pm25 is None:
+        return None
+    try:
+        pm25 = float(pm25)
+    except (TypeError, ValueError):
+        return None
+    if pm25 != pm25:  # NaN
+        return None
+    for c_lo, c_hi, a_lo, a_hi in PM25_BREAKPOINTS:
+        if c_lo <= pm25 <= c_hi:
+            return round((a_hi - a_lo) / (c_hi - c_lo) * (pm25 - c_lo) + a_lo)
+    return 500
 
-    # Fuse the two AQI sources. Open-Meteo is the hourly series; AQICN is a
+
+def build_frame(onecall, air_pollution, aqicn_aqi):
+    """Merge the One Call hourly forecast with the air-pollution forecast
+    on the hourly timestamp, all in Asia/Karachi time."""
+    hours = pd.DataFrame(onecall["hourly"])
+    hours["time"] = pd.to_datetime(hours["dt"], unit="s", utc=True).dt.tz_convert(TIMEZONE)
+    hours["temperature"] = hours["temp"]
+    hours["humidity"] = hours["humidity"]
+    # "rain" only appears for hours where it rained; no key means 0 mm.
+    if "rain" in hours:
+        hours["precipitation"] = hours["rain"].apply(
+            lambda r: r.get("1h", 0) if isinstance(r, dict) else 0
+        )
+    else:
+        hours["precipitation"] = 0.0
+    # pop is 0-1; keep 0-100 like the earlier version of this file.
+    hours["rain_probability"] = hours["pop"] * 100 if "pop" in hours else 0.0
+    hours["wind_speed"] = hours["wind_speed"] * 3.6  # m/s -> km/h
+    hours["wind_direction"] = hours["wind_deg"]
+    hours["uv_index"] = hours["uvi"] if "uvi" in hours else None
+    hours = hours[
+        [
+            "time",
+            "temperature",
+            "humidity",
+            "precipitation",
+            "rain_probability",
+            "wind_speed",
+            "wind_direction",
+            "uv_index",
+        ]
+    ]
+
+    aq = pd.DataFrame(air_pollution["list"])
+    aq["time"] = pd.to_datetime(aq["dt"], unit="s", utc=True).dt.tz_convert(TIMEZONE)
+    aq["aqi_owm"] = aq["main"].apply(lambda m: m["aqi"])  # OpenWeather 1-5 scale
+    aq["pm2_5"] = aq["components"].apply(lambda c: c.get("pm2_5"))
+    aq["pm10"] = aq["components"].apply(lambda c: c.get("pm10"))
+    aq["aqi"] = aq["pm2_5"].apply(pm25_to_us_aqi)  # US AQI, same as before
+    aq = aq[["time", "aqi_owm", "pm2_5", "pm10", "aqi"]]
+
+    df = hours.merge(aq, on="time", how="outer")
+    df = df.sort_values("time").reset_index(drop=True)
+
+    # Fuse the two AQI sources. OpenWeather is the hourly series; AQICN is a
     # single ground-station reading for right now. Where both exist, keep
     # both plus their mean, so the choice is visible in the data.
     df["aqi_aqicn"] = None
@@ -147,6 +186,7 @@ def clean_and_featurise(df):
         "wind_direction",
         "uv_index",
         "aqi",
+        "aqi_owm",
         "pm2_5",
         "pm10",
     ]
@@ -168,13 +208,13 @@ def clean_and_featurise(df):
     return df, missing_before
 
 
-def save_raw(forecast, air_quality, aqicn_aqi):
+def save_raw(onecall, air_pollution, aqicn_aqi):
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     path = RAW_DIR / f"ingest_{stamp}.json"
     with open(path, "w") as f:
         json.dump(
-            {"forecast": forecast, "air_quality": air_quality, "aqi_aqicn": aqicn_aqi},
+            {"onecall": onecall, "air_pollution": air_pollution, "aqi_aqicn": aqicn_aqi},
             f,
         )
     return path
@@ -184,6 +224,12 @@ def save_processed(df):
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     if PROCESSED_FILE.exists():
         old = pd.read_csv(PROCESSED_FILE, parse_dates=["time"])
+        # Rows written by the earlier Open-Meteo version have naive
+        # timestamps; the new frame is tz-aware (Asia/Karachi). Localise
+        # the old ones so the merge and sort can compare them.
+        old["time"] = pd.to_datetime(old["time"])
+        if old["time"].dt.tz is None:
+            old["time"] = old["time"].dt.tz_localize(TIMEZONE)
         combined = pd.concat([old, df]).drop_duplicates(subset=["time"], keep="last")
     else:
         combined = df
@@ -194,27 +240,39 @@ def save_processed(df):
 
 def main():
     load_env()
+    key = os.getenv("OPENWEATHER_API_KEY")
+    if not key:
+        print(
+            "OPENWEATHER_API_KEY is not set. Copy .env.example to .env "
+            "and add your free OpenWeather key.",
+            file=sys.stderr,
+        )
+        sys.exit(2)
     token = os.getenv("AQICN_TOKEN")
 
-    forecast = fetch_forecast()
-    air_quality = fetch_air_quality()
+    onecall = fetch_onecall(key)
+    air_pollution = fetch_air_pollution(key)
     aqicn_aqi = fetch_aqicn(token) if token else None
 
     df, missing_filled = clean_and_featurise(
-        build_frame(forecast, air_quality, aqicn_aqi)
+        build_frame(onecall, air_pollution, aqicn_aqi)
     )
-    raw_path = save_raw(forecast, air_quality, aqicn_aqi)
+    raw_path = save_raw(onecall, air_pollution, aqicn_aqi)
     new_rows, total_rows = save_processed(df)
 
     latest = df.iloc[-1]
     print(f"Fetched {len(df)} hourly rows for Karachi")
     print(f"Missing values filled: {missing_filled}")
     print(f"AQICN ground AQI: {aqicn_aqi if aqicn_aqi is not None else 'not set'}")
-    print(f"Latest hour: {latest['time']} | temp {latest['temperature']}C | "
-          f"AQI {latest['aqi']}")
+    print(
+        f"Latest hour: {latest['time']} | temp {latest['temperature']}C | "
+        f"AQI {latest['aqi']} (US, from PM2.5)"
+    )
     print(f"Raw saved to {raw_path}")
-    print(f"Processed: {new_rows} rows this run, {total_rows} total in "
-          f"{PROCESSED_FILE}")
+    print(
+        f"Processed: {new_rows} rows this run, {total_rows} total in "
+        f"{PROCESSED_FILE}"
+    )
 
 
 if __name__ == "__main__":
