@@ -40,10 +40,17 @@ Weather & AQI APIs  -->  Ingestion (hourly)  -->  Feature Store (Hopsworks)
 
 ## Data sources
 
-- **Open-Meteo** (forecast + archive + air quality APIs) — no key needed.
-  Covers all six metrics. Verified live for Karachi.
+- **OpenWeather** (One Call 3.0 + Air Pollution API) — live hourly weather
+  and AQI for Karachi. Needs a free key plus the One Call by Call
+  subscription (1,000 calls/day free). Covers all six metrics, including
+  UV index and rain probability.
+- **Open-Meteo archive** — past hourly weather + AQI, used by the
+  backfill script (Module 3) for training history. History does not use
+  OpenWeather because its timemachine endpoint returns one hour per
+  call, so a year of hourly history would take 8,760 calls, and it
+  carries no precipitation, UV index or rain probability.
 - **AQICN** — ground-station AQI for Karachi (US Consulate, Saddar Town,
-  Karachi Zoo and others). Needs a free token. Fused with Open-Meteo AQI.
+  Karachi Zoo and others). Needs a free token. Fused with OpenWeather AQI.
 
 ## Project structure
 
@@ -51,6 +58,7 @@ Weather & AQI APIs  -->  Ingestion (hourly)  -->  Feature Store (Hopsworks)
 agentweather/
 ├── src/
 │   ├── ingestion/     # hourly fetch, fuse, impute, feature building
+│   ├── backfill/      # historical dataset + 24h-ahead targets
 │   ├── training/      # daily training, model registry
 │   ├── agents/        # LangGraph agents: forecast, alert, report, drift
 │   └── dashboard/     # Streamlit app
@@ -85,5 +93,5 @@ The project is built and pushed module by module, a few days apart:
 pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env` and add your keys (AQICN token, Hopsworks key,
-Groq key) when each module needs them. Never commit `.env`.
+Copy `.env.example` to `.env` and add your keys (OpenWeather key, AQICN token,
+Hopsworks key, Groq key) when each module needs them. Never commit `.env`.
