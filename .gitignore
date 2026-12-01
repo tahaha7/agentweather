@@ -8,6 +8,8 @@ data/processed/
 *.csv
 *.parquet
 
+reports/
+
 # Python
 __pycache__/
 *.pyc

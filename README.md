@@ -59,6 +59,7 @@ agentweather/
 ├── src/
 │   ├── ingestion/     # hourly fetch, fuse, impute, feature building
 │   ├── backfill/      # historical dataset + 24h-ahead targets
+│   ├── eda/           # exploratory analysis of the backfill year
 │   ├── training/      # daily training, model registry
 │   ├── agents/        # LangGraph agents: forecast, alert, report, drift
 │   └── dashboard/     # Streamlit app
