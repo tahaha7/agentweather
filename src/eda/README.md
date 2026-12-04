@@ -1,8 +1,6 @@
 # Module 4 — EDA
 
-Exploratory analysis of the four years of backfill history for Karachi,
-so the training pipeline in Module 6 starts from facts about the data
-instead of guesses.
+I ran this on the four years of backfill history before training, so Module 6 starts from what the data actually looks like.
 
 ## Run it
 

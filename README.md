@@ -1,12 +1,10 @@
 # AgentWeather
 
-Agentic multi-metric weather & AQI forecasting system for Karachi, Pakistan.
-
-Built as part of the 10Pearls SHINE Internship (Cohort 10, Data Science track).
+I built this to forecast weather and air quality for Karachi, 24 hours ahead. It is my project for the 10Pearls SHINE internship (Cohort 10, Data Science track).
 
 ## What it does
 
-Forecasts six weather and air-quality metrics **24 hours ahead** for Karachi:
+It forecasts six metrics for Karachi:
 
 | Metric | Unit |
 | --- | --- |
@@ -17,10 +15,7 @@ Forecasts six weather and air-quality metrics **24 hours ahead** for Karachi:
 | UV Index | index |
 | Wind | speed (km/h) + direction (°) |
 
-On top of the forecasts sits a team of four LangGraph agents (Forecast, Alert,
-Weather Report, Drift) that raise alerts, write a news-style weather report and
-watch for drift. Everything runs automatically — ingestion every hour, training
-every day.
+On top of the forecasts, four LangGraph agents (Forecast, Alert, Weather Report, Drift) raise alerts, write a news-style weather report and watch for drift. Ingestion runs every hour, training every day.
 
 ## How it works
 
@@ -40,17 +35,9 @@ Weather & AQI APIs  -->  Ingestion (hourly)  -->  Feature Store (Hopsworks)
 
 ## Data sources
 
-- **OpenWeather** (One Call 3.0 + Air Pollution API) — live hourly weather
-  and AQI for Karachi. Needs a free key plus the One Call by Call
-  subscription (1,000 calls/day free). Covers all six metrics, including
-  UV index and rain probability.
-- **Open-Meteo archive** — past hourly weather + AQI, used by the
-  backfill script (Module 3) for training history. History does not use
-  OpenWeather because its timemachine endpoint returns one hour per
-  call, so four years of hourly history would take 35,064 calls, and it
-  carries no precipitation, UV index or rain probability.
-- **AQICN** — ground-station AQI for Karachi (US Consulate, Saddar Town,
-  Karachi Zoo and others). Needs a free token. Fused with OpenWeather AQI.
+- **OpenWeather** (One Call 3.0 + Air Pollution API) — live hourly weather and AQI for Karachi. I use a free key plus the One Call by Call plan. It covers all six metrics, including UV index and rain probability.
+- **Open-Meteo archive** — past hourly weather + AQI for training history. I don't use OpenWeather for history: its timemachine endpoint returns one hour per call, so four years would take 35,064 calls, and it has no precipitation, UV index or rain probability.
+- **AQICN** — ground-station AQI for Karachi (US Consulate, Saddar Town, Karachi Zoo and others). Free token, fused with OpenWeather AQI.
 
 ## Project structure
 
@@ -75,9 +62,9 @@ agentweather/
 
 ## Build order
 
-The project is built and pushed module by module, a few days apart:
+I built it module by module:
 
-1. Repo setup (this commit)
+1. Repo setup
 2. Ingestion script
 3. Backfill — historical dataset
 4. EDA
@@ -95,5 +82,4 @@ The project is built and pushed module by module, a few days apart:
 pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env` and add your keys (OpenWeather key, AQICN token,
-Hopsworks key, Groq key) when each module needs them. Never commit `.env`.
+Copy `.env.example` to `.env` and add your keys (OpenWeather key, AQICN token, Hopsworks key, Groq key) when each module needs them. Never commit `.env`.

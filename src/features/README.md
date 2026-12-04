@@ -1,8 +1,6 @@
 # Module 5 — Features + Hopsworks
 
-Builds the training-ready feature frame from the processed hourly data
-and uploads it to the Hopsworks feature store, so Module 6 trains from
-one versioned place instead of loose CSVs.
+Builds the training-ready feature frame from the processed hourly data and uploads it to the Hopsworks feature store, so Module 6 trains from one versioned place instead of loose CSVs.
 
 ## Run it
 
@@ -13,9 +11,7 @@ python -m src.features.features --input data/processed/hourly_features.csv
 python -m src.features.features --upload
 ```
 
-The `hopsworks` library lives in the project venv
-(`.venv/bin/python`), because the system pip cannot install it. Use the
-venv python for the `--upload` run.
+The `--upload` run needs the `hopsworks` library installed (`pip install hopsworks`).
 
 ## What it writes
 
@@ -73,25 +69,14 @@ travel with the features so training reads features and labels from
 the same groups. The newest 24 rows have blank targets — they are
 forecast-only, same as in the backfill.
 
-## Hopsworks upload — NOT yet tested live
+## Hopsworks upload — not tested yet
 
-The upload code is written but has never run against live Hopsworks.
-The VM egress proxy refuses connections to `c.app.hopsworks.ai`
-(`ProxyError`, remote end closed the connection), retried
-2026-12-04 and still refused. The API key itself was never evaluated,
-so this is a network block, not a bad key. The same proxy reaches
-`api.openweathermap.org` normally.
+I haven't run the upload against live Hopsworks yet. I tried it from the machine I build on and the connection was refused, so no rows are in the feature store yet. The code is written and the local run works.
 
-Do not treat the feature groups as existing until a run prints
-`HOPSWORKS UPLOAD OK` with matching read-back counts. When the proxy
-clears, run:
+Don't treat the feature groups as existing until a run prints `HOPSWORKS UPLOAD OK` with matching read-back counts. When it works, run:
 
 ```bash
-.venv/bin/python ~/workspace/custom-connectors/custom.hopsworks/bin/live_test_hopsworks.py
-.venv/bin/python -m src.features.features --upload
+python -m src.features.features --upload
 ```
 
-The login uses the registered `custom.hopsworks` connection through
-the surrogate pattern (same as the live-test helper) — the key is
-never read, logged or put in a file. The key needs the feature store,
-project and jobs scopes.
+The API key needs the feature store, project and jobs scopes.

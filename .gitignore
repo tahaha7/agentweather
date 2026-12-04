@@ -1,8 +1,8 @@
-# Secrets — never commit these
+# Secrets
 .env
 *.env
 
-# Data — fetched at runtime, not committed
+# Data
 data/raw/
 data/processed/
 *.csv
