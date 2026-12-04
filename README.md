@@ -60,6 +60,7 @@ agentweather/
 │   ├── ingestion/     # hourly fetch, fuse, impute, feature building
 │   ├── backfill/      # historical dataset + 24h-ahead targets
 │   ├── eda/           # exploratory analysis of the four years of backfill
+│   ├── features/      # 24h features + Hopsworks feature store upload
 │   ├── training/      # daily training, model registry
 │   ├── agents/        # LangGraph agents: forecast, alert, report, drift
 │   └── dashboard/     # Streamlit app
