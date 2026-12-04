@@ -47,7 +47,7 @@ Weather & AQI APIs  -->  Ingestion (hourly)  -->  Feature Store (Hopsworks)
 - **Open-Meteo archive** — past hourly weather + AQI, used by the
   backfill script (Module 3) for training history. History does not use
   OpenWeather because its timemachine endpoint returns one hour per
-  call, so a year of hourly history would take 8,760 calls, and it
+  call, so four years of hourly history would take 35,064 calls, and it
   carries no precipitation, UV index or rain probability.
 - **AQICN** — ground-station AQI for Karachi (US Consulate, Saddar Town,
   Karachi Zoo and others). Needs a free token. Fused with OpenWeather AQI.
@@ -59,7 +59,7 @@ agentweather/
 ├── src/
 │   ├── ingestion/     # hourly fetch, fuse, impute, feature building
 │   ├── backfill/      # historical dataset + 24h-ahead targets
-│   ├── eda/           # exploratory analysis of the backfill year
+│   ├── eda/           # exploratory analysis of the four years of backfill
 │   ├── training/      # daily training, model registry
 │   ├── agents/        # LangGraph agents: forecast, alert, report, drift
 │   └── dashboard/     # Streamlit app

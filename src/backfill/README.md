@@ -1,6 +1,6 @@
 # Module 3 — Backfill
 
-Pulls a year of past hourly Karachi weather + AQI from the Open-Meteo
+Pulls four years of past hourly Karachi weather + AQI from the Open-Meteo
 archive APIs, so training has real history instead of only the hours
 collected live since Module 2.
 
@@ -8,9 +8,9 @@ collected live since Module 2.
 
 Live ingestion (Module 2) uses OpenWeather, as the brief names it.
 History does not: OpenWeather's timemachine endpoint returns one hour
-per call, so a year of hourly history would take 8,760 calls (past
+per call, so four years of hourly history would take 35,064 calls (past
 the 1,000/day free limit), and it carries no precipitation, UV index
-or rain probability at all. The archive gives the full year in two
+or rain probability at all. The archive gives the full four years in two
 calls, with precipitation included.
 
 ## Run it
@@ -21,7 +21,7 @@ python -m src.backfill.backfill
 python -m src.backfill.backfill --start 2025-01-01 --end 2025-12-31
 ```
 
-Defaults cover 17 Nov 2025 – 16 Nov 2026 (365 days), ending the day
+Defaults cover 17 Nov 2022 – 16 Nov 2026 (4 years), ending the day
 before live collection started, so it never overlaps
 `hourly_features.csv`. Re-running the same range only adds new rows —
 old ones are deduped by timestamp.

@@ -33,7 +33,7 @@ PROCESSED_DIR = ROOT / "data" / "processed"
 PROCESSED_FILE = PROCESSED_DIR / "backfill_features.csv"
 
 DEFAULT_END = date(2026, 11, 16)
-DEFAULT_START = DEFAULT_END - timedelta(days=364)
+DEFAULT_START = DEFAULT_END - timedelta(days=1460)
 
 TARGET_COLS = [
     "aqi",
