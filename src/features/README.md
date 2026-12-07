@@ -16,11 +16,11 @@ The `--upload` run needs the `hopsworks` library installed (`pip install hopswor
 ## What it writes
 
 `data/processed/featured_features.csv` (generated locally, not
-committed): the processed frame plus the 19 new features below, with
+committed): the processed frame plus the 30 new features below, with
 the 8 `*_target` columns kept alongside. 35,064 rows in, 35,064 rows
 out, same date range.
 
-## The 19 new features
+## The 30 new features
 
 Built on top of what ingestion (Module 2) already computes — hour,
 day of week, month, the 6h rolling means, the 1h temperature change
@@ -36,6 +36,9 @@ and the 6h precipitation sum are reused, not recomputed.
 | `wind_dir_sin`, `wind_dir_cos` | Wind direction on a circle (period 360°) |
 | `is_wet` | 1 when precipitation > 0, else 0 |
 | `wet_24h_count` | Wet hours in the last 24 hours |
+| `aqi_lag48`, `temperature_lag48`, `precipitation_lag48`, `humidity_lag48`, `wind_speed_lag48`, `wind_direction_lag48` | Value 48 hours ago. First 48 rows are blank (warm-up) |
+| `temp_168h_mean`, `humidity_168h_mean`, `wind_168h_mean`, `aqi_168h_mean` | Mean of the last 7 days |
+| `precip_168h_sum` | Rain total of the last 7 days |
 
 ## What is left out, and why
 
@@ -58,8 +61,8 @@ time (`time`):
 
 | Group | Contents |
 | --- | --- |
-| `weather` | Weather metrics, their 6h and 24h features, wind sin/cos, wet-hour features, and the 7 weather `*_target` columns |
-| `aqi` | AQI, AQI (OWM scale), PM10, AQICN AQI, fused AQI, AQI 6h/24h features and lag, and `aqi_target` |
+| `weather` | Weather metrics, their 6h, 24h and 7-day features, 24h and 48h lags, wind sin/cos, wet-hour features, and the 7 weather `*_target` columns |
+| `aqi` | AQI, AQI (OWM scale), PM10, AQICN AQI, fused AQI, AQI 6h/24h/7-day features and lags, and `aqi_target` |
 | `calendar` | Hour, day of week, month, hour sin/cos, month sin/cos |
 
 The upload (`--upload`) creates each group if it does not exist,

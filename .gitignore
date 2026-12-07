@@ -10,6 +10,8 @@ data/processed/
 
 reports/
 
+models/
+
 # Python
 __pycache__/
 *.pyc

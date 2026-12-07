@@ -42,6 +42,17 @@ NEW_COLS = [
     "wind_dir_cos",
     "is_wet",
     "wet_24h_count",
+    "aqi_lag48",
+    "temperature_lag48",
+    "precipitation_lag48",
+    "humidity_lag48",
+    "wind_speed_lag48",
+    "wind_direction_lag48",
+    "temp_168h_mean",
+    "humidity_168h_mean",
+    "wind_168h_mean",
+    "aqi_168h_mean",
+    "precip_168h_sum",
 ]
 
 WEATHER_COLS = [
@@ -66,6 +77,15 @@ WEATHER_COLS = [
     "humidity_24h_mean",
     "wind_24h_mean",
     "precip_24h_sum",
+    "temperature_lag48",
+    "humidity_lag48",
+    "precipitation_lag48",
+    "wind_speed_lag48",
+    "wind_direction_lag48",
+    "temp_168h_mean",
+    "humidity_168h_mean",
+    "wind_168h_mean",
+    "precip_168h_sum",
     "wind_dir_sin",
     "wind_dir_cos",
     "is_wet",
@@ -88,6 +108,8 @@ AQI_COLS = [
     "aqi_6h_mean",
     "aqi_lag24",
     "aqi_24h_mean",
+    "aqi_lag48",
+    "aqi_168h_mean",
     "aqi_target",
 ]
 
@@ -118,11 +140,18 @@ def build_features(df):
     df = df.copy()
     for col in LAG_COLS:
         df[col + "_lag24"] = df[col].shift(24)
+    for col in LAG_COLS:
+        df[col + "_lag48"] = df[col].shift(48)
     df["temp_24h_mean"] = df["temperature"].rolling(24, min_periods=1).mean()
     df["humidity_24h_mean"] = df["humidity"].rolling(24, min_periods=1).mean()
     df["wind_24h_mean"] = df["wind_speed"].rolling(24, min_periods=1).mean()
     df["aqi_24h_mean"] = df["aqi"].rolling(24, min_periods=1).mean()
     df["precip_24h_sum"] = df["precipitation"].rolling(24, min_periods=1).sum()
+    df["temp_168h_mean"] = df["temperature"].rolling(168, min_periods=1).mean()
+    df["humidity_168h_mean"] = df["humidity"].rolling(168, min_periods=1).mean()
+    df["wind_168h_mean"] = df["wind_speed"].rolling(168, min_periods=1).mean()
+    df["aqi_168h_mean"] = df["aqi"].rolling(168, min_periods=1).mean()
+    df["precip_168h_sum"] = df["precipitation"].rolling(168, min_periods=1).sum()
     df["hour_sin"] = np.sin(2 * np.pi * df["hour"] / 24)
     df["hour_cos"] = np.cos(2 * np.pi * df["hour"] / 24)
     df["month_sin"] = np.sin(2 * np.pi * df["month"] / 12)
