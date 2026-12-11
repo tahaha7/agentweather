@@ -1,0 +1,374 @@
+{
+  "temperature": {
+    "version": 1,
+    "model": "hist_gb",
+    "test_rows": 8736,
+    "mae": 0.726,
+    "monthly_mae": {
+      "1": 0.93,
+      "2": 1.035,
+      "3": 1.0,
+      "4": 0.959,
+      "5": 0.692,
+      "6": 0.374,
+      "7": 0.407,
+      "8": 0.376,
+      "9": 0.552,
+      "10": 0.763,
+      "11": 0.792,
+      "12": 0.858
+    },
+    "top_features": [
+      {
+        "feature": "temperature",
+        "weight": 3.1401
+      },
+      {
+        "feature": "temperature_lag24",
+        "weight": 0.3536
+      },
+      {
+        "feature": "month_cos",
+        "weight": 0.0511
+      },
+      {
+        "feature": "temp_24h_mean",
+        "weight": 0.0338
+      },
+      {
+        "feature": "hour_cos",
+        "weight": 0.0332
+      },
+      {
+        "feature": "wind_24h_mean",
+        "weight": 0.0326
+      },
+      {
+        "feature": "month",
+        "weight": 0.0247
+      },
+      {
+        "feature": "humidity_24h_mean",
+        "weight": 0.018
+      },
+      {
+        "feature": "hour_sin",
+        "weight": 0.01
+      },
+      {
+        "feature": "hour",
+        "weight": 0.0089
+      }
+    ]
+  },
+  "aqi": {
+    "version": 1,
+    "model": "ridge",
+    "test_rows": 8736,
+    "mae": 14.038,
+    "monthly_mae": {
+      "1": 22.312,
+      "2": 17.683,
+      "3": 16.412,
+      "4": 12.022,
+      "5": 12.978,
+      "6": 8.532,
+      "7": 7.769,
+      "8": 7.145,
+      "9": 10.459,
+      "10": 15.272,
+      "11": 14.138,
+      "12": 23.74
+    },
+    "top_features": [
+      {
+        "feature": "aqi",
+        "weight": 6.9557
+      },
+      {
+        "feature": "temp_6h_mean",
+        "weight": 1.3197
+      },
+      {
+        "feature": "aqi_lag24",
+        "weight": 0.5892
+      },
+      {
+        "feature": "humidity_24h_mean",
+        "weight": 0.3324
+      },
+      {
+        "feature": "humidity",
+        "weight": 0.3135
+      },
+      {
+        "feature": "month_cos",
+        "weight": 0.3089
+      },
+      {
+        "feature": "temperature",
+        "weight": 0.1638
+      },
+      {
+        "feature": "wind_dir_sin",
+        "weight": 0.1439
+      },
+      {
+        "feature": "aqi_6h_mean",
+        "weight": 0.129
+      },
+      {
+        "feature": "temperature_lag24",
+        "weight": 0.0995
+      }
+    ]
+  },
+  "precipitation": {
+    "version": 1,
+    "model": "two_stage_hgb",
+    "test_rows": 8736,
+    "mae": 0.014,
+    "monthly_mae": {
+      "1": 0.02,
+      "2": 0.003,
+      "3": 0.02,
+      "4": 0.019,
+      "5": 0.003,
+      "6": 0.016,
+      "7": 0.026,
+      "8": 0.031,
+      "9": 0.018,
+      "10": 0.002,
+      "11": 0.003,
+      "12": 0.002
+    },
+    "top_features": [
+      {
+        "feature": "wind_24h_mean",
+        "weight": 0.0251
+      },
+      {
+        "feature": "temp_24h_mean",
+        "weight": 0.0165
+      },
+      {
+        "feature": "month_cos",
+        "weight": 0.0113
+      },
+      {
+        "feature": "humidity_6h_mean",
+        "weight": 0.0081
+      },
+      {
+        "feature": "month_sin",
+        "weight": 0.0078
+      },
+      {
+        "feature": "precip_6h_sum",
+        "weight": 0.0078
+      },
+      {
+        "feature": "wind_dir_cos",
+        "weight": 0.0059
+      },
+      {
+        "feature": "temperature_lag24",
+        "weight": 0.0049
+      },
+      {
+        "feature": "temp_6h_mean",
+        "weight": 0.0048
+      },
+      {
+        "feature": "wind_direction",
+        "weight": 0.0046
+      }
+    ]
+  },
+  "humidity": {
+    "version": 1,
+    "model": "ridge",
+    "test_rows": 8736,
+    "mae": 7.123,
+    "monthly_mae": {
+      "1": 8.829,
+      "2": 11.851,
+      "3": 9.337,
+      "4": 7.044,
+      "5": 6.492,
+      "6": 3.371,
+      "7": 2.891,
+      "8": 2.643,
+      "9": 3.874,
+      "10": 9.29,
+      "11": 10.115,
+      "12": 10.16
+    },
+    "top_features": [
+      {
+        "feature": "humidity",
+        "weight": 6.9327
+      },
+      {
+        "feature": "temperature",
+        "weight": 1.7975
+      },
+      {
+        "feature": "temp_24h_mean",
+        "weight": 1.4301
+      },
+      {
+        "feature": "temp_6h_mean",
+        "weight": 0.9296
+      },
+      {
+        "feature": "humidity_6h_mean",
+        "weight": 0.7489
+      },
+      {
+        "feature": "wind_dir_sin",
+        "weight": 0.3297
+      },
+      {
+        "feature": "hour_cos",
+        "weight": 0.3132
+      },
+      {
+        "feature": "humidity_lag24",
+        "weight": 0.2603
+      },
+      {
+        "feature": "month",
+        "weight": 0.2361
+      },
+      {
+        "feature": "wind_speed",
+        "weight": 0.1936
+      }
+    ]
+  },
+  "wind_speed": {
+    "version": 1,
+    "model": "ridge",
+    "test_rows": 8736,
+    "mae": 2.349,
+    "monthly_mae": {
+      "1": 2.772,
+      "2": 2.69,
+      "3": 2.465,
+      "4": 2.649,
+      "5": 2.54,
+      "6": 1.976,
+      "7": 2.706,
+      "8": 1.761,
+      "9": 2.211,
+      "10": 2.241,
+      "11": 1.864,
+      "12": 2.31
+    },
+    "top_features": [
+      {
+        "feature": "wind_speed",
+        "weight": 0.9171
+      },
+      {
+        "feature": "wind_24h_mean",
+        "weight": 0.3916
+      },
+      {
+        "feature": "wind_168h_mean",
+        "weight": 0.3889
+      },
+      {
+        "feature": "temp_6h_mean",
+        "weight": 0.2509
+      },
+      {
+        "feature": "wind_6h_mean",
+        "weight": 0.2425
+      },
+      {
+        "feature": "temperature_lag24",
+        "weight": 0.1762
+      },
+      {
+        "feature": "humidity_6h_mean",
+        "weight": 0.1237
+      },
+      {
+        "feature": "temperature_lag48",
+        "weight": 0.1092
+      },
+      {
+        "feature": "temperature",
+        "weight": 0.0982
+      },
+      {
+        "feature": "temp_168h_mean",
+        "weight": 0.0864
+      }
+    ]
+  },
+  "wind_direction": {
+    "version": 1,
+    "model": "ridge",
+    "test_rows": 8736,
+    "mae": 22.525,
+    "monthly_mae": {
+      "1": 36.989,
+      "2": 39.173,
+      "3": 23.537,
+      "4": 20.808,
+      "5": 16.376,
+      "6": 9.865,
+      "7": 11.266,
+      "8": 7.378,
+      "9": 17.72,
+      "10": 21.843,
+      "11": 26.376,
+      "12": 40.21
+    },
+    "top_features": [
+      {
+        "feature": "temperature",
+        "weight": 0.1236
+      },
+      {
+        "feature": "wind_dir_sin",
+        "weight": 0.0856
+      },
+      {
+        "feature": "temp_6h_mean",
+        "weight": 0.083
+      },
+      {
+        "feature": "wind_dir_cos",
+        "weight": 0.0689
+      },
+      {
+        "feature": "temperature_lag24",
+        "weight": 0.0455
+      },
+      {
+        "feature": "hour_sin",
+        "weight": 0.0171
+      },
+      {
+        "feature": "month_cos",
+        "weight": 0.0156
+      },
+      {
+        "feature": "humidity_6h_mean",
+        "weight": 0.0075
+      },
+      {
+        "feature": "month",
+        "weight": 0.004
+      },
+      {
+        "feature": "wind_24h_mean",
+        "weight": 0.0037
+      }
+    ]
+  }
+}

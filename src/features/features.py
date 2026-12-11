@@ -1,4 +1,5 @@
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -172,14 +173,22 @@ def verify(df):
 
 
 def upload(df):
-    sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
-    from dynamic_credentials import dynamic_credential_entry
+    from dotenv import load_dotenv
 
-    entry = dynamic_credential_entry(CRED)
-    surrogate = str(entry["surrogate"]).strip()
-    if not surrogate.startswith("hsurr:"):
-        print("HOPSWORKS UPLOAD FAILED: surrogate missing", file=sys.stderr)
-        sys.exit(1)
+    load_dotenv(ROOT / ".env")
+    api_key = os.getenv("HOPSWORKS_API_KEY", "").strip()
+    if not api_key:
+        try:
+            sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+            from dynamic_credentials import dynamic_credential_entry
+        except ImportError:
+            print("HOPSWORKS UPLOAD FAILED: HOPSWORKS_API_KEY not set", file=sys.stderr)
+            sys.exit(1)
+        entry = dynamic_credential_entry(CRED)
+        api_key = str(entry["surrogate"]).strip()
+        if not api_key.startswith("hsurr:"):
+            print("HOPSWORKS UPLOAD FAILED: surrogate missing", file=sys.stderr)
+            sys.exit(1)
 
     missing = [c for cols in GROUPS.values() for c in cols if c not in df.columns]
     if missing:
@@ -188,7 +197,7 @@ def upload(df):
 
     import hopsworks
 
-    project = hopsworks.login(host=HOST, project=PROJECT, api_key_value=surrogate)
+    project = hopsworks.login(host=HOST, project=PROJECT, api_key_value=api_key)
     fs = project.get_feature_store()
     for name, cols in GROUPS.items():
         frame = df[["time"] + cols].copy()

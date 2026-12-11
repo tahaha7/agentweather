@@ -48,7 +48,8 @@ agentweather/
 │   ├── backfill/      # historical dataset + 24h-ahead targets
 │   ├── eda/           # exploratory analysis of the four years of backfill
 │   ├── features/      # 24h features + Hopsworks feature store upload
-│   ├── training/      # daily training, model registry
+│   ├── training/      # model training and comparison
+│   ├── registry/      # versioned model registry + evaluation
 │   ├── agents/        # LangGraph agents: forecast, alert, report, drift
 │   └── dashboard/     # Streamlit app
 ├── notebooks/         # EDA and experiments
