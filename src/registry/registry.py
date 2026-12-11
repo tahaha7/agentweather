@@ -21,7 +21,6 @@ REGISTRY = ROOT / "registry"
 INDEX = REGISTRY / "index.json"
 CUT = "2025-11-17"
 
-HOST = "c.app.hopsworks.ai"
 PROJECT = "agentweather_khi_online"
 CRED = "custom.hopsworks"
 
@@ -167,7 +166,7 @@ def login():
             sys.exit(1)
     import hopsworks
 
-    return hopsworks.login(host=HOST, project=PROJECT, api_key_value=api_key)
+    return hopsworks.login(project=PROJECT, api_key_value=api_key)
 
 
 def upload(index):

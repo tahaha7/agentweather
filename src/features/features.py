@@ -10,7 +10,6 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_INPUT = ROOT / "data" / "processed" / "backfill_features.csv"
 DEFAULT_OUT = ROOT / "data" / "processed" / "featured_features.csv"
 
-HOST = "c.app.hopsworks.ai"
 PROJECT = "agentweather_khi_online"
 CRED = "custom.hopsworks"
 
@@ -197,7 +196,7 @@ def upload(df):
 
     import hopsworks
 
-    project = hopsworks.login(host=HOST, project=PROJECT, api_key_value=api_key)
+    project = hopsworks.login(project=PROJECT, api_key_value=api_key)
     fs = project.get_feature_store()
     for name, cols in GROUPS.items():
         frame = df[["time"] + cols].copy()

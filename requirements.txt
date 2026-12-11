@@ -6,3 +6,4 @@ python-dotenv>=1.0
 
 matplotlib>=3.7
 hopsworks>=5.2
+deltalake>=1.0
