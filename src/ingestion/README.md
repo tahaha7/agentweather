@@ -1,6 +1,6 @@
 # Module 2 — Ingestion
 
-I fetch hourly weather + AQI for Karachi from OpenWeather, and ground-station AQI from AQICN when I have a token set.
+I fetch hourly weather + AQI for Karachi from OpenWeather, and ground-station AQI from Hawanama.
 
 ## Run it
 
@@ -20,7 +20,7 @@ Run once an hour (GitHub Actions automation comes in Module 9).
 ## What it does
 
 1. Fetches the One Call 3.0 API (current + 48-hour forecast: temperature, humidity, precipitation mm + rain probability, wind speed/direction, UV index) and the air-pollution forecast API (AQI, PM2.5, PM10).
-2. Fetches the AQICN ground-station AQI for Karachi if `AQICN_TOKEN` is set in `.env`. Without a token the run still works and uses OpenWeather AQI alone.
+2. Fetches the Hawanama ground-station AQI for Karachi (PAQI sensor network, city average). No key needed. AQICN's Karachi station went offline in March 2025, so I switched the ground reading to Hawanama.
 3. Time-aligns both sources on the hourly timestamp into one row per hour.
 4. AQI: OpenWeather reports AQI on its own 1–5 scale (`aqi_owm`), so I convert PM2.5 to US AQI with the EPA breakpoints for the `aqi` column. `aqi_aqicn` is the ground reading for the current hour, `aqi_fused` is their mean where both exist.
 5. Fills missing values with forward-fill then back-fill, and reports how many values were filled.

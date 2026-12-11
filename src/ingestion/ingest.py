@@ -13,7 +13,7 @@ TIMEZONE = "Asia/Karachi"
 
 ONECALL_URL = "https://api.openweathermap.org/data/3.0/onecall"
 AIR_POLLUTION_URL = "https://api.openweathermap.org/data/2.5/air_pollution/forecast"
-AQICN_URL = "https://api.waqi.info/feed/geo:{lat};{lon}/"
+HAWANAMA_URL = "https://hawanama-152782825429.asia-south1.run.app/api/v1/cities"
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / "data" / "raw"
@@ -60,19 +60,21 @@ def fetch_air_pollution(key):
     return r.json()
 
 
-def fetch_aqicn(token):
+def fetch_ground_aqi():
     try:
-        r = requests.get(
-            AQICN_URL.format(lat=LAT, lon=LON),
-            params={"token": token},
-            timeout=30,
-        )
+        r = requests.get(HAWANAMA_URL, timeout=30)
         r.raise_for_status()
-        data = r.json()
-        if data.get("status") == "ok":
-            return data["data"].get("aqi")
+        for city in r.json().get("cities", []):
+            if city.get("name") == "Karachi" and city.get("country") == "Pakistan":
+                stamp = city.get("last_update", "")
+                seen = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+                if abs((datetime.now(timezone.utc) - seen).total_seconds()) < 3 * 3600:
+                    return city.get("avg_aqi")
+                print(f"Hawanama Karachi reading stale ({stamp}), continuing without it")
+                return None
+        print("Hawanama Karachi not found, continuing without it")
     except Exception as e:
-        print(f"AQICN fetch failed, continuing without it: {e}")
+        print(f"Hawanama fetch failed, continuing without it: {e}")
     return None
 
 
@@ -91,7 +93,7 @@ def pm25_to_us_aqi(pm25):
     return 500
 
 
-def build_frame(onecall, air_pollution, aqicn_aqi):
+def build_frame(onecall, air_pollution, ground_aqi):
     hours = pd.DataFrame(onecall["hourly"])
     hours["time"] = pd.to_datetime(hours["dt"], unit="s", utc=True).dt.tz_convert(TIMEZONE)
     hours["temperature"] = hours["temp"]
@@ -131,9 +133,9 @@ def build_frame(onecall, air_pollution, aqicn_aqi):
     df = df.sort_values("time").reset_index(drop=True)
 
     df["aqi_aqicn"] = None
-    if aqicn_aqi is not None:
+    if ground_aqi is not None:
         now = df["time"].max()
-        df.loc[df["time"] == now, "aqi_aqicn"] = aqicn_aqi
+        df.loc[df["time"] == now, "aqi_aqicn"] = ground_aqi
     df["aqi_fused"] = df[["aqi", "aqi_aqicn"]].mean(axis=1)
     return df
 
@@ -168,13 +170,13 @@ def clean_and_featurise(df):
     return df, missing_before
 
 
-def save_raw(onecall, air_pollution, aqicn_aqi):
+def save_raw(onecall, air_pollution, ground_aqi):
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     path = RAW_DIR / f"ingest_{stamp}.json"
     with open(path, "w") as f:
         json.dump(
-            {"onecall": onecall, "air_pollution": air_pollution, "aqi_aqicn": aqicn_aqi},
+            {"onecall": onecall, "air_pollution": air_pollution, "aqi_aqicn": ground_aqi},
             f,
         )
     return path
@@ -205,22 +207,21 @@ def main():
             file=sys.stderr,
         )
         sys.exit(2)
-    token = os.getenv("AQICN_TOKEN")
 
     onecall = fetch_onecall(key)
     air_pollution = fetch_air_pollution(key)
-    aqicn_aqi = fetch_aqicn(token) if token else None
+    ground_aqi = fetch_ground_aqi()
 
     df, missing_filled = clean_and_featurise(
-        build_frame(onecall, air_pollution, aqicn_aqi)
+        build_frame(onecall, air_pollution, ground_aqi)
     )
-    raw_path = save_raw(onecall, air_pollution, aqicn_aqi)
+    raw_path = save_raw(onecall, air_pollution, ground_aqi)
     new_rows, total_rows = save_processed(df)
 
     latest = df.iloc[-1]
     print(f"Fetched {len(df)} hourly rows for Karachi")
     print(f"Missing values filled: {missing_filled}")
-    print(f"AQICN ground AQI: {aqicn_aqi if aqicn_aqi is not None else 'not set'}")
+    print(f"Hawanama ground AQI: {ground_aqi if ground_aqi is not None else 'not set'}")
     print(
         f"Latest hour: {latest['time']} | temp {latest['temperature']}C | "
         f"AQI {latest['aqi']} (US, from PM2.5)"

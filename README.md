@@ -37,7 +37,7 @@ Weather & AQI APIs  -->  Ingestion (hourly)  -->  Feature Store (Hopsworks)
 
 - **OpenWeather** (One Call 3.0 + Air Pollution API) — live hourly weather and AQI for Karachi. I use a free key plus the One Call by Call plan. It covers all six metrics, including UV index and rain probability.
 - **Open-Meteo archive** — past hourly weather + AQI for training history. I don't use OpenWeather for history: its timemachine endpoint returns one hour per call, so four years would take 35,064 calls, and it has no precipitation, UV index or rain probability.
-- **AQICN** — ground-station AQI for Karachi (US Consulate, Saddar Town, Karachi Zoo and others). Free token, fused with OpenWeather AQI.
+- **Hawanama (PAQI)** — ground-station AQI for Karachi, city average across its sensor network. AQICN's Karachi station went offline in March 2025, so the ground reading comes from Hawanama instead.
 
 ## Project structure
 
@@ -83,4 +83,4 @@ I built it module by module:
 pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env` and add your keys (OpenWeather key, AQICN token, Hopsworks key, Groq key) when each module needs them. Never commit `.env`.
+Copy `.env.example` to `.env` and add your keys (OpenWeather key, Hopsworks key, Groq key) when each module needs them. Never commit `.env`.
