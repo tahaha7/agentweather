@@ -12,7 +12,11 @@ I train on 17 Nov 2022 â€“ 16 Nov 2025 and test on the last year, 17 Nov 2025 â€
 
 ## Models
 
-I train three families for each target: Ridge, Random Forest (60 trees) and HistGradientBoosting. The best one per target is the one with the lowest MAE on the test year. The naive baseline is just the value 24 hours ago.
+I train three classical models for each target: Ridge, Random Forest (60 trees) and HistGradientBoosting. The best one per target is the one with the lowest MAE on the test year. The naive baseline is just the value 24 hours ago.
+
+In `families.py` I also train the other two families the brief asks for: SARIMAX (statistical) and a small PyTorch LSTM (deep learning, 24-hour sequences, 32 hidden units, 6 epochs). SARIMAX trains on the last year of the training data because the full three years is too slow, and both use the same features and the same test year. The full comparison is in `reports/training/families.csv`.
+
+Classical ML wins every target. SARIMAX and the LSTM both beat naive on temperature, AQI, humidity, wind speed and wind direction, but neither beats naive on precipitation. A new model only replaces the registered one if its MAE is actually better, so all six registered models stayed as they were.
 
 ## Results (test year)
 

@@ -1,0 +1,48 @@
+{
+  "target": "wind_direction",
+  "model": "ridge",
+  "version": 1,
+  "sample_rows": 2000,
+  "top_features": [
+    {
+      "feature": "temperature",
+      "mean_abs_shap": 0.1849
+    },
+    {
+      "feature": "temp_6h_mean",
+      "mean_abs_shap": 0.142
+    },
+    {
+      "feature": "wind_dir_sin",
+      "mean_abs_shap": 0.1355
+    },
+    {
+      "feature": "wind_dir_cos",
+      "mean_abs_shap": 0.1131
+    },
+    {
+      "feature": "temperature_lag24",
+      "mean_abs_shap": 0.0764
+    },
+    {
+      "feature": "hour_sin",
+      "mean_abs_shap": 0.0636
+    },
+    {
+      "feature": "month_cos",
+      "mean_abs_shap": 0.0406
+    },
+    {
+      "feature": "month",
+      "mean_abs_shap": 0.0403
+    },
+    {
+      "feature": "temp_24h_mean",
+      "mean_abs_shap": 0.039
+    },
+    {
+      "feature": "humidity_lag24",
+      "mean_abs_shap": 0.0252
+    }
+  ]
+}

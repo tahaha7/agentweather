@@ -1,0 +1,48 @@
+{
+  "target": "humidity",
+  "model": "ridge",
+  "version": 1,
+  "sample_rows": 2000,
+  "top_features": [
+    {
+      "feature": "humidity",
+      "mean_abs_shap": 8.4183
+    },
+    {
+      "feature": "temperature",
+      "mean_abs_shap": 3.582
+    },
+    {
+      "feature": "temp_24h_mean",
+      "mean_abs_shap": 3.3506
+    },
+    {
+      "feature": "temp_6h_mean",
+      "mean_abs_shap": 2.497
+    },
+    {
+      "feature": "humidity_6h_mean",
+      "mean_abs_shap": 1.7894
+    },
+    {
+      "feature": "hour_cos",
+      "mean_abs_shap": 1.4442
+    },
+    {
+      "feature": "hour_sin",
+      "mean_abs_shap": 1.2728
+    },
+    {
+      "feature": "month_sin",
+      "mean_abs_shap": 1.2133
+    },
+    {
+      "feature": "humidity_24h_mean",
+      "mean_abs_shap": 1.1841
+    },
+    {
+      "feature": "month",
+      "mean_abs_shap": 1.1787
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Module 5 — Features + Hopsworks
 
-Builds the training-ready feature frame from the processed hourly data and uploads it to the Hopsworks feature store, so Module 6 trains from one versioned place instead of loose CSVs.
+I build the training-ready feature frame from the processed hourly data here and upload it to my Hopsworks feature store, so training reads from one versioned place instead of loose CSVs.
 
 ## Run it
 
@@ -72,14 +72,12 @@ travel with the features so training reads features and labels from
 the same groups. The newest 24 rows have blank targets — they are
 forecast-only, same as in the backfill.
 
-## Hopsworks upload — not tested yet
+## Hopsworks upload
 
-I haven't run the upload against live Hopsworks yet. I tried it from the machine I build on and the connection was refused, so no rows are in the feature store yet. The code is written and the local run works.
+The backfill upload is done: all three groups hold 35,064 rows, read back and checked. Inserting straight from my machine does not work because the feature store data plane is not reachable from here, so inserts run as a job inside Hopsworks instead. `fs_job.py` uploads the CSVs and a small script to Resources and runs that job.
 
-Don't treat the feature groups as existing until a run prints `HOPSWORKS UPLOAD OK` with matching read-back counts. When it works, run:
+New live hours go in with `hourly_upload.py`. It takes the hourly rows newer than the watermark in `logs/hourly_upload_watermark.txt`, builds the same features and inserts them into the same three groups, then moves the watermark so nothing is uploaded twice. I ran it on 14 Dec 2026 and the groups went to 35,213 rows each.
 
-```bash
-python -m src.features.features --upload
 ```
-
-The API key needs the feature store, project and jobs scopes.
+python -m src.features.hourly_upload
+```

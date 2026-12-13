@@ -1,0 +1,48 @@
+{
+  "target": "wind_speed",
+  "model": "ridge",
+  "version": 1,
+  "sample_rows": 2000,
+  "top_features": [
+    {
+      "feature": "wind_speed",
+      "mean_abs_shap": 1.6864
+    },
+    {
+      "feature": "wind_168h_mean",
+      "mean_abs_shap": 1.1318
+    },
+    {
+      "feature": "wind_24h_mean",
+      "mean_abs_shap": 0.9876
+    },
+    {
+      "feature": "wind_6h_mean",
+      "mean_abs_shap": 0.8314
+    },
+    {
+      "feature": "temp_6h_mean",
+      "mean_abs_shap": 0.8272
+    },
+    {
+      "feature": "temperature_lag24",
+      "mean_abs_shap": 0.7021
+    },
+    {
+      "feature": "humidity_6h_mean",
+      "mean_abs_shap": 0.5438
+    },
+    {
+      "feature": "temp_168h_mean",
+      "mean_abs_shap": 0.52
+    },
+    {
+      "feature": "month_cos",
+      "mean_abs_shap": 0.5008
+    },
+    {
+      "feature": "hour_cos",
+      "mean_abs_shap": 0.4956
+    }
+  ]
+}

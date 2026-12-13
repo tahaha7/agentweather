@@ -7,3 +7,7 @@ python-dotenv>=1.0
 matplotlib>=3.7
 hopsworks>=5.2
 deltalake>=1.0
+statsmodels>=0.15
+torch>=2.0
+shap>=0.46
+langgraph>=1.0

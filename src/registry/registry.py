@@ -64,6 +64,10 @@ def register():
         if current and current["model"] == meta["model"] and current["mae"] == meta["mae"]:
             print(f"{target}: v{current['version']} already registered")
             continue
+        if current and meta["mae"] >= current["mae"]:
+            print(f"{target}: kept v{current['version']} ({current['model']}, mae {current['mae']}), "
+                  f"new {meta['model']} mae {meta['mae']} is not better")
+            continue
         version = current["version"] + 1 if current else 1
         folder = REGISTRY / target / f"v{version}"
         folder.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,48 @@
+{
+  "target": "precipitation",
+  "model": "two_stage_hgb",
+  "version": 1,
+  "sample_rows": 2000,
+  "top_features": [
+    {
+      "feature": "temp_24h_mean",
+      "mean_abs_shap": 0.0155
+    },
+    {
+      "feature": "precip_6h_sum",
+      "mean_abs_shap": 0.0123
+    },
+    {
+      "feature": "wind_24h_mean",
+      "mean_abs_shap": 0.011
+    },
+    {
+      "feature": "month_sin",
+      "mean_abs_shap": 0.0086
+    },
+    {
+      "feature": "month_cos",
+      "mean_abs_shap": 0.0086
+    },
+    {
+      "feature": "wind_direction",
+      "mean_abs_shap": 0.0075
+    },
+    {
+      "feature": "aqi_24h_mean",
+      "mean_abs_shap": 0.0067
+    },
+    {
+      "feature": "temp_6h_mean",
+      "mean_abs_shap": 0.0066
+    },
+    {
+      "feature": "humidity_24h_mean",
+      "mean_abs_shap": 0.006
+    },
+    {
+      "feature": "precip_24h_sum",
+      "mean_abs_shap": 0.0059
+    }
+  ]
+}

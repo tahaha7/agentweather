@@ -1,0 +1,48 @@
+{
+  "target": "aqi",
+  "model": "ridge",
+  "version": 1,
+  "sample_rows": 2000,
+  "top_features": [
+    {
+      "feature": "aqi",
+      "mean_abs_shap": 10.9608
+    },
+    {
+      "feature": "temp_6h_mean",
+      "mean_abs_shap": 3.6876
+    },
+    {
+      "feature": "month_cos",
+      "mean_abs_shap": 2.9375
+    },
+    {
+      "feature": "aqi_lag24",
+      "mean_abs_shap": 2.7137
+    },
+    {
+      "feature": "temperature",
+      "mean_abs_shap": 2.2119
+    },
+    {
+      "feature": "humidity",
+      "mean_abs_shap": 2.1099
+    },
+    {
+      "feature": "humidity_24h_mean",
+      "mean_abs_shap": 1.9124
+    },
+    {
+      "feature": "temperature_lag24",
+      "mean_abs_shap": 1.8548
+    },
+    {
+      "feature": "wind_dir_sin",
+      "mean_abs_shap": 1.5823
+    },
+    {
+      "feature": "temp_24h_mean",
+      "mean_abs_shap": 1.1347
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Model registry
 
-I register the six trained models here so the rest of the system always loads the current best version of each one. Every registration gets a version folder under `registry/<target>/v<n>/` with the model file and its metrics, and `registry/index.json` points at the latest version of each target. If I retrain and the numbers change, the version goes up. If nothing changed, nothing is re-registered.
+I register the six trained models here so the rest of the system always loads the current best version of each one. Every registration gets a version folder under `registry/<target>/v<n>/` with the model file and its metrics, and `registry/index.json` points at the latest version of each target. A new model only replaces the current one if its MAE is better. If it is worse or equal, the current version stays and the script prints why. If nothing changed, nothing is re-registered.
 
 The same script also evaluates the registered models on the test year (Nov 2025 to Nov 2026, 8,736 hours): overall error, error by month, and the features each model leans on most, measured by permutation importance. That goes into `registry/evaluation.json`.
 

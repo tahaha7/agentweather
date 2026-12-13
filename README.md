@@ -50,6 +50,7 @@ agentweather/
 │   ├── features/      # 24h features + Hopsworks feature store upload
 │   ├── training/      # model training and comparison
 │   ├── registry/      # versioned model registry + evaluation
+│   ├── explain/       # SHAP explanations for the registered models
 │   ├── agents/        # LangGraph agents: forecast, alert, report, drift
 │   └── dashboard/     # Streamlit app
 ├── notebooks/         # EDA and experiments
