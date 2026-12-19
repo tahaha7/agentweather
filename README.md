@@ -35,9 +35,11 @@ Weather & AQI APIs  -->  Ingestion (hourly)  -->  Feature Store (Hopsworks)
 
 ## Data sources
 
-- **OpenWeather** (One Call 3.0 + Air Pollution API) — live hourly weather and AQI for Karachi. I use a free key plus the One Call by Call plan. It covers all six metrics, including UV index and rain probability.
-- **Open-Meteo archive** — past hourly weather + AQI for training history. I don't use OpenWeather for history: its timemachine endpoint returns one hour per call, so four years would take 35,064 calls, and it has no precipitation, UV index or rain probability.
+- **Open-Meteo** — my primary source for both training history (archive + air-quality) and live hourly data (forecast + air-quality). Same provider for old and new rows, no key needed, covers all six metrics including UV index and rain probability.
+- **OpenWeather** (One Call 3.0 + Air Pollution API) — backup only, used when Open-Meteo is down. Backup rows are marked in `source` and the outage goes in the drift log.
 - **Hawanama (PAQI)** — ground-station AQI for Karachi, city average across its sensor network. AQICN's Karachi station went offline in March 2025, so the ground reading comes from Hawanama instead.
+
+I mark every row with its `source` and an `anomaly_flag`. I never switch sources automatically: a short gap is forward-filled up to 3 hours, a longer one stays blank and flagged, and outages go in the drift log. The per-metric source table is in `src/ingestion/README.md`.
 
 ## Project structure
 

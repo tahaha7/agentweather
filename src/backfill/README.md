@@ -4,7 +4,7 @@ I pull four years of past hourly Karachi weather + AQI from the Open-Meteo archi
 
 ## Why the archive, not OpenWeather history
 
-I use OpenWeather for live data. For history I use the archive instead: OpenWeather's timemachine endpoint returns one hour per call, so four years of hourly history would take 35,064 calls, and it carries no precipitation, UV index or rain probability at all. The archive gives the full four years in two calls, with precipitation included.
+Open-Meteo is my primary source for live data too. For history I use its archive: OpenWeather's timemachine endpoint returns one hour per call, so four years of hourly history would take 35,064 calls, and it carries no precipitation, UV index or rain probability at all. The archive gives the full four years in two calls, with precipitation included.
 
 ## Run it
 
@@ -19,7 +19,7 @@ Defaults cover 17 Nov 2022 – 16 Nov 2026 (4 years), ending the day before live
 ## What it writes
 
 - `data/raw/backfill_YYYYMMDD_HHMMSS.json` — raw API replies, one per run
-- `data/processed/backfill_features.csv` — cleaned hourly rows, same columns as Module 2's `hourly_features.csv` (same cleaning and rolling features, shared code from `src/ingestion/ingest.py`), plus a `*_target` column for each of the eight predicted series holding the value 24 hours ahead
+- `data/processed/backfill_features.csv` — cleaned hourly rows, same columns as Module 2's `hourly_features.csv` (same cleaning and rolling features, shared code from `src/ingestion/ingest.py`), plus a `*_target` column for each of the eight predicted series holding the value 24 hours ahead. Rows are marked `source=open-meteo`, same as live rows, since both come from Open-Meteo.
 
 Both are git-ignored.
 

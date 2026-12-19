@@ -50,10 +50,11 @@ def insert_frames(job_name, spec):
         unique = staged.with_name(f"{staged.stem}_{stamp}{staged.suffix}")
         unique.write_bytes(staged.read_bytes())
         item = {**item, "csv": unique}
-        for attempt in range(3):
+        for attempt in range(6):
             dataset.upload(str(item["csv"]), "Resources", overwrite=False)
             if f"/Resources/{Path(item['csv']).name}" in dataset.list("Resources"):
                 break
+            time.sleep(30 * (attempt + 1))
         else:
             raise SystemExit(f"HOPSWORKS UPLOAD FAILED: {Path(item['csv']).name} not in Resources")
         clean.append({
@@ -75,14 +76,24 @@ def insert_frames(job_name, spec):
     config["appPath"] = f"Resources/{job_name}_{stamp}.py"
     time.sleep(20)
     job = job_api.create_job(job_name, config)
-    try:
-        execution = job.run(await_termination=True)
-    except Exception:
-        execution = job.get_executions()[0]
-        print(f"job {job_name} execution {execution.id} state {execution.state} success {execution.success}")
-        stdout_path, stderr_path = execution.download_logs()
-        print(Path(stderr_path).read_text()[-3000:])
-        raise SystemExit(f"HOPSWORKS JOB FAILED: {job_name}")
+    execution = None
+    for attempt in range(6):
+        try:
+            execution = job.run(await_termination=True)
+        except Exception as error:
+            if attempt == 5:
+                execution = job.get_executions()[0]
+                print(f"job {job_name} execution {execution.id} state {execution.state} success {execution.success}")
+                stdout_path, stderr_path = execution.download_logs()
+                print(Path(stderr_path).read_text()[-3000:])
+                raise SystemExit(f"HOPSWORKS JOB FAILED: {job_name}")
+            print(f"job {job_name} attempt failed, retry {attempt + 1}")
+            time.sleep(90)
+            continue
+        if execution.success or attempt == 5:
+            break
+        print(f"job {job_name} execution failed, retry {attempt + 1}")
+        time.sleep(60)
     print(f"job {job_name} execution {execution.id} state {execution.state} success {execution.success}")
     logs = execution.download_logs()
     print("logs:", logs)

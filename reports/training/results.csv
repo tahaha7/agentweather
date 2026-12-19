@@ -1,0 +1,7 @@
+target,best_model,mae,rmse,r2,naive_mae,naive_rmse,naive_r2
+temperature,extra_trees,0.718,1.086,0.945,1.011,1.472,0.899
+aqi,hist_gb,13.9,19.224,0.445,18.21,25.231,0.043
+precipitation,two_stage_hgb,0.013,0.152,-0.004,0.022,0.214,-0.989
+humidity,extra_trees,7.077,10.026,0.738,9.462,14.136,0.48
+wind_speed,ridge,2.349,3.091,0.52,3.258,4.178,0.124
+wind_direction,ridge,22.525,36.868,,30.477,46.971,

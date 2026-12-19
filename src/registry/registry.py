@@ -35,7 +35,9 @@ TARGET_COLS = {
 
 
 def features_for(target):
-    return FEATURES + WIND_EXTRA if target == "wind_speed" else FEATURES
+    if target in ("wind_speed", "precipitation"):
+        return FEATURES + WIND_EXTRA
+    return FEATURES
 
 
 def read_index():
@@ -94,7 +96,7 @@ def predict(target, model, frame):
     feats = features_for(target)
     if target == "precipitation":
         p = model["classifier"].predict_proba(frame[feats])[:, 1]
-        return p * model["regressor"].predict(frame[feats])
+        return model.get("shrink", 1.0) * p * np.clip(model["regressor"].predict(frame[feats]), 0, None)
     pred = model.predict(frame[feats])
     if target == "wind_direction":
         return np.degrees(np.arctan2(pred[:, 0], pred[:, 1])) % 360

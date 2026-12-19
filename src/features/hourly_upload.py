@@ -36,6 +36,10 @@ def main():
     for col in TARGET_COLS:
         if col not in featured.columns:
             featured[col] = np.nan
+    incomplete = featured["humidity"].isna() | featured["wind_direction"].isna()
+    if incomplete.any():
+        print(f"skipping {int(incomplete.sum())} incomplete rows (flagged gaps)")
+        featured = featured[~incomplete].reset_index(drop=True)
     for col in ["humidity", "wind_direction"]:
         featured[col] = featured[col].round().astype("int64")
     watermark = read_watermark()

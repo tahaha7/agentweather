@@ -152,7 +152,8 @@ def main():
 
     df, missing_before = clean_and_featurise(
         build_frame(
-            to_onecall_shape(archive), to_air_pollution_shape(air_quality), None
+            to_onecall_shape(archive), to_air_pollution_shape(air_quality), None,
+            source="open-meteo",
         )
     )
     numeric_cols = [

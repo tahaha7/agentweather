@@ -1,0 +1,37 @@
+target,stage,model,detail,val_mae,mae,rmse,r2
+temperature,classical_test,extra_trees,"{""feats"": ""base"", ""n_estimators"": 150, ""max_depth"": null, ""min_samples_leaf"": 2}",0.7418,0.7178,1.0864,0.9451
+temperature,classical_test,ridge,"{""feats"": ""base"", ""alpha"": 1.0}",0.7572,0.7443,1.0965,0.9441
+temperature,classical_test,random_forest,"{""feats"": ""long"", ""n_estimators"": 150, ""max_depth"": 16, ""min_samples_leaf"": 2}",0.7741,0.7369,1.1168,0.942
+temperature,classical_test,hist_gb,"{""feats"": ""base"", ""learning_rate"": 0.05, ""max_iter"": 300, ""max_leaf_nodes"": 15, ""min_samples_leaf"": 20, ""l2_regularization"": 0.1}",0.7875,0.7188,1.0724,0.9465
+aqi,classical_test,ridge,"{""feats"": ""base"", ""alpha"": 0.1}",14.842,14.0384,19.2987,0.4403
+aqi,classical_test,hist_gb,"{""feats"": ""base"", ""learning_rate"": 0.05, ""max_iter"": 300, ""max_leaf_nodes"": 15, ""min_samples_leaf"": 20, ""l2_regularization"": 0.1}",14.9999,13.8999,19.2241,0.4446
+aqi,classical_test,random_forest,"{""feats"": ""base"", ""n_estimators"": 150, ""max_depth"": 16, ""min_samples_leaf"": 2}",15.5958,14.4052,19.8402,0.4085
+aqi,classical_test,extra_trees,"{""feats"": ""base"", ""n_estimators"": 150, ""max_depth"": 24, ""min_samples_leaf"": 2}",15.6462,14.2442,19.5994,0.4227
+precipitation,classical_test,two_stage_hgb,"{""feats"": ""long"", ""learning_rate"": 0.03, ""max_iter"": 800, ""max_leaf_nodes"": 15, ""min_samples_leaf"": 20, ""l2_regularization"": 0.1, ""shrink"": 0.4}",0.0389,0.013,0.1517,-0.0039
+precipitation,classical_test,two_stage_hgb,"{""feats"": ""long"", ""learning_rate"": 0.08, ""max_iter"": 200, ""max_leaf_nodes"": 63, ""min_samples_leaf"": 20, ""l2_regularization"": 0.0, ""shrink"": 0.4}",0.0389,0.0131,0.1517,-0.003
+precipitation,classical_test,two_stage_hgb,"{""feats"": ""long"", ""learning_rate"": 0.03, ""max_iter"": 800, ""max_leaf_nodes"": 15, ""min_samples_leaf"": 20, ""l2_regularization"": 0.1, ""shrink"": 0.6}",0.0389,0.0132,0.1516,-0.0026
+humidity,classical_test,ridge,"{""feats"": ""long"", ""alpha"": 0.1}",7.971,7.3047,10.1946,0.7294
+humidity,classical_test,extra_trees,"{""feats"": ""base"", ""n_estimators"": 150, ""max_depth"": null, ""min_samples_leaf"": 2}",8.5309,7.0773,10.0262,0.7382
+humidity,classical_test,random_forest,"{""feats"": ""base"", ""n_estimators"": 150, ""max_depth"": 16, ""min_samples_leaf"": 2}",8.8189,7.1747,10.2157,0.7282
+humidity,classical_test,hist_gb,"{""feats"": ""base"", ""learning_rate"": 0.05, ""max_iter"": 300, ""max_leaf_nodes"": 15, ""min_samples_leaf"": 20, ""l2_regularization"": 0.1}",8.8326,7.2668,10.2723,0.7252
+wind_speed,classical_test,ridge,"{""feats"": ""base"", ""alpha"": 1000.0}",3.2546,2.3648,3.0913,0.5203
+wind_speed,classical_test,extra_trees,"{""feats"": ""base"", ""n_estimators"": 150, ""max_depth"": null, ""min_samples_leaf"": 2}",4.6031,2.3922,3.0938,0.5195
+wind_speed,classical_test,hist_gb,"{""feats"": ""base"", ""learning_rate"": 0.05, ""max_iter"": 300, ""max_leaf_nodes"": 15, ""min_samples_leaf"": 20, ""l2_regularization"": 0.1}",4.7828,2.4121,3.1153,0.5128
+wind_speed,classical_test,random_forest,"{""feats"": ""base"", ""n_estimators"": 150, ""max_depth"": 16, ""min_samples_leaf"": 2}",5.1498,2.4897,3.2453,0.4713
+wind_direction,classical_test,ridge,"{""feats"": ""base"", ""alpha"": 100.0}",26.7167,22.5244,36.9089,
+wind_direction,classical_test,extra_trees,"{""feats"": ""base"", ""n_estimators"": 150, ""max_depth"": null, ""min_samples_leaf"": 2}",29.0275,22.806,36.769,
+wind_direction,classical_test,random_forest,"{""feats"": ""base"", ""n_estimators"": 150, ""max_depth"": 16, ""min_samples_leaf"": 2}",30.4131,23.0394,37.1993,
+wind_direction,classical_test,hist_gb,"{""feats"": ""base"", ""learning_rate"": 0.1, ""max_iter"": 100, ""max_leaf_nodes"": 31, ""min_samples_leaf"": 20, ""l2_regularization"": 0.0}",30.5164,23.1564,37.8798,
+temperature,sarimax_test,sarimax,full_seasonal24 too slow on full data killed after 11min cpu,,,
+temperature,sarimax_test,sarimax,full_fourier,,0.8114,1.1624,0.9371
+aqi,sarimax_test,sarimax,full_fourier,,14.8154,19.8071,0.4104
+precipitation,sarimax_test,sarimax,full_fourier,,0.0442,0.1562,-0.064
+humidity,sarimax_test,sarimax,full_fourier,,9.2097,11.6523,0.6464
+wind_speed,sarimax_test,sarimax,full_fourier,,3.0553,3.8324,0.2627
+wind_direction,sarimax_test,sarimax,full_fourier,,26.8026,40.8012,
+temperature,lstm_test,lstm,seq48_h64_l2_e12,,0.8884,1.3143,0.9197
+aqi,lstm_test,lstm,seq48_h64_l2_e12,,17.5317,24.1024,0.127
+precipitation,lstm_test,lstm,seq48_h64_l2_e12,,0.0188,0.1523,-0.011
+humidity,lstm_test,lstm,seq48_h64_l2_e12,,9.2553,14.1934,0.4754
+wind_speed,lstm_test,lstm,seq48_h64_l2_e12,,3.049,3.9432,0.2194
+wind_direction,lstm_test,lstm,seq48_h64_l2_e12,,29.2061,45.6555,

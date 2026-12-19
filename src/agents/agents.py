@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import re
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -137,6 +138,25 @@ def check_alerts(forecast):
     return [{"metric": m, "level": level, "detail": detail} for m, level, detail in alerts]
 
 
+def find_numbers(text):
+    text = re.sub(r"(\d),(?=\d)", r"\1", text)
+    found = []
+    for match in re.finditer(r"-?\d+(?:\.\d+)?", text):
+        value = match.group()
+        places = len(value.split(".")[1]) if "." in value else 0
+        found.append((float(value), places))
+    return found
+
+
+def numbers_ok(prompt, text):
+    given = [value for value, _ in find_numbers(prompt)]
+    for value, places in find_numbers(text):
+        step = 0.5 * 10 ** -places
+        if not any(abs(g - value) <= step + 1e-9 for g in given):
+            return False
+    return True
+
+
 def llm(agent, prompt):
     key = os.getenv("GROQ_API_KEY", "").strip()
     started = time.time()
@@ -150,13 +170,15 @@ def llm(agent, prompt):
         resp = requests.post(
             "https://api.groq.com/openai/v1/chat/completions",
             headers={"Authorization": f"Bearer {key}"},
-            json={"model": "llama-3.3-70b-versatile",
+            json={"model": "llama-3.3-70b-versatile", "temperature": 0.2,
                   "messages": [{"role": "user", "content": prompt}]},
             timeout=30,
         )
         resp.raise_for_status()
         text = resp.json()["choices"][0]["message"]["content"].strip()
         status = "ok"
+        if text and not numbers_ok(prompt, text):
+            status = "fallback_number_mismatch"
     except Exception as err:
         text = ""
         status = f"failed: {type(err).__name__}"
@@ -165,6 +187,8 @@ def llm(agent, prompt):
         "prompt": prompt, "response": text,
         "latency_s": round(time.time() - started, 3), "status": status,
     }])
+    if status != "ok":
+        return None
     return text or None
 
 
@@ -228,13 +252,46 @@ def psi(expected, actual):
     return float(np.sum((a_counts - e_counts) * np.log(a_counts / e_counts)))
 
 
+def outage_rows(live, now):
+    rows = []
+    window = live[(live["time"] <= now) & (live["time"] > now - pd.Timedelta(hours=168))]
+    cols = [c for c in ["temperature", "humidity", "precipitation", "rain_probability",
+                        "wind_speed", "wind_direction", "uv_index", "aqi"]
+            if c in live.columns]
+    if "anomaly_flag" in window:
+        for _, row in window[window["anomaly_flag"] == 1].iterrows():
+            missing = [c for c in cols if pd.isna(row[c])]
+            if not missing and "aqi_aqicn" in window and pd.isna(row["aqi_aqicn"]):
+                missing = ["aqi_aqicn"]
+            for metric in missing or ["unknown"]:
+                rows.append({"time": row["time"].isoformat(), "metric": metric,
+                             "drift_type": "outage", "score": None, "threshold": 3,
+                             "action": "left_empty"})
+    expected = pd.date_range(end=now.floor("h"), periods=168, freq="h")
+    expected = expected[expected >= live["time"].min()]
+    have = set(window["time"])
+    for stamp in expected:
+        if stamp not in have:
+            rows.append({"time": stamp.isoformat(), "metric": "all",
+                         "drift_type": "outage", "score": None, "threshold": 3,
+                         "action": "missing_row"})
+    if rows and DRIFT.exists():
+        old = pd.read_csv(DRIFT)
+        seen = set()
+        for _, row in old[old["drift_type"] == "outage"].iterrows():
+            seen.add((pd.Timestamp(row["time"]).isoformat(), row["metric"]))
+        rows = [r for r in rows if (r["time"], r["metric"]) not in seen]
+    return rows
+
+
 def drift_agent(state):
     run_time = state["run_time"]
     rows = []
     train = pd.read_csv(FRAME, usecols=["time"] + DRIFT_FEATURES, parse_dates=["time"])
     train = train[train["time"] < "2025-11-17"]
     live_all = pd.read_csv(HOURLY, parse_dates=["time"]).sort_values("time")
-    live = live_all[live_all["time"] <= pd.Timestamp.now(tz="Asia/Karachi")].tail(168)
+    now = pd.Timestamp.now(tz="Asia/Karachi")
+    live = live_all[(live_all["time"] <= now) & (live_all["time"] > now - pd.Timedelta(hours=168))]
     months = live["time"].dt.month.unique()
     train = train[train["time"].dt.month.isin(months)]
     for col in DRIFT_FEATURES:
@@ -271,6 +328,10 @@ def drift_agent(state):
                 rows.append({"time": run_time, "metric": target, "drift_type": "model",
                              "score": None, "threshold": ERROR_LIMIT, "action": "insufficient_data"})
                 print(f"model drift {target}: only {len(errors)} matched forecasts, need 10")
+    outages = outage_rows(live_all, pd.Timestamp.now(tz="Asia/Karachi"))
+    if outages:
+        print(f"outages logged: {len(outages)}")
+    rows.extend(outages)
     append_csv(DRIFT, rows)
     retrain = any(r["action"] == "retrain" for r in rows)
     if retrain:
