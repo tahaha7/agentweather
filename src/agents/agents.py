@@ -170,7 +170,7 @@ def llm(agent, prompt):
         resp = requests.post(
             "https://api.groq.com/openai/v1/chat/completions",
             headers={"Authorization": f"Bearer {key}"},
-            json={"model": "llama-3.3-70b-versatile", "temperature": 0.2,
+            json={"model": "openai/gpt-oss-120b", "temperature": 0.2,
                   "messages": [{"role": "user", "content": prompt}]},
             timeout=30,
         )
@@ -201,7 +201,8 @@ def alert_agent(state):
     prompt = (
         "Write a short weather alert for Karachi for tomorrow based on these hazards: "
         f"{details}. Give three short versions labelled Public:, Sensitive groups: and "
-        "Outdoor workers:. Plain language, no hype."
+        "Outdoor workers:. Plain language, no hype. Do not use any numbers except "
+        "the ones given above."
     )
     text = llm("alert", prompt)
     if text is None:
@@ -224,7 +225,8 @@ def report_agent(state):
         f"Temperature {f['temperature']}C, AQI {f['aqi']}, humidity {f['humidity']}%, "
         f"rain {f['precipitation']}mm with {f['rain_probability']}% rain probability, "
         f"UV index {f['uv_index']}, wind {f['wind_speed']}km/h from {f['wind_direction']} degrees. "
-        f"Alerts: {alert_line}. Two short paragraphs, plain news tone."
+        f"Alerts: {alert_line}. Two short paragraphs, plain news tone. "
+        "Do not use any numbers except the ones given above."
     )
     text = llm("report", prompt)
     if text is None:
