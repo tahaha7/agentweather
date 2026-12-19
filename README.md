@@ -87,3 +87,13 @@ pip install -r requirements.txt
 ```
 
 Copy `.env.example` to `.env` and add your keys (OpenWeather key, Hopsworks key, Groq key) when each module needs them. Never commit `.env`.
+
+## Automation
+
+I run this on GitHub Actions. The hourly workflow (`.github/workflows/hourly.yml`) runs at 5 minutes past every hour: it ingests the latest data, uploads the new rows to Hopsworks, and runs my agents. The daily workflow (`.github/workflows/daily.yml`) runs at 1:30am Pakistan time: it refreshes the history, retrains, registers a model only if it beats the current one, uploads promoted models to Hopsworks, and runs the agents in daily mode for the weather report. If the drift agent sets `logs/retrain.flag`, the next daily run retrains because of it and clears the flag; I can also start either workflow by hand from the Actions tab, and pick "drift" as the reason on the daily one.
+
+Data, logs, models and the registry are not committed, so the workflows carry them between runs in the Actions cache. The first run has to be the daily workflow, because it seeds that state; hourly needs it.
+
+The workflows install `requirements-actions.txt`, a slim list without torch and shap, since the SARIMAX/LSTM comparison and SHAP reports are things I run by hand.
+
+Secrets I added in the repo settings under Actions: `HOPSWORKS_API_KEY`, `OPENWEATHER_API_KEY` (backup source only) and `GROQ_API_KEY` (optional, my alerts fall back to templates without it).

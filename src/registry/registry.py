@@ -158,6 +158,8 @@ def login():
 
     load_dotenv(ROOT / ".env")
     api_key = os.getenv("HOPSWORKS_API_KEY", "").strip()
+    if api_key.lower().startswith("apikey "):
+        api_key = api_key[7:].strip()
     if not api_key:
         try:
             sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
@@ -179,6 +181,10 @@ def upload(index):
     project = login()
     mr = project.get_model_registry()
     for target, meta in index.items():
+        existing = [m.version for m in mr.get_models(f"agentweather_{target}")]
+        if meta["version"] in existing:
+            print(f"{target}: v{meta['version']} already in Hopsworks, skipped")
+            continue
         metrics = {"mae": meta["mae"], "rmse": meta["rmse"]}
         if meta["r2"] is not None:
             metrics["r2"] = meta["r2"]

@@ -176,6 +176,8 @@ def upload(df):
 
     load_dotenv(ROOT / ".env")
     api_key = os.getenv("HOPSWORKS_API_KEY", "").strip()
+    if api_key.lower().startswith("apikey "):
+        api_key = api_key[7:].strip()
     if not api_key:
         try:
             sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
