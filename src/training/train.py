@@ -109,15 +109,16 @@ def main():
         })
         print(f"{name}: {best['name']} mae {best['score']['mae']:.3f} rmse {best['score']['rmse']:.3f} r2 {best['score']['r2']:.3f} (naive mae {naive['mae']:.3f} rmse {naive['rmse']:.3f} r2 {naive['r2']:.3f})")
 
-    tr = train.dropna(subset=["precipitation_target"])
-    te = test.dropna(subset=["precipitation_target"])
+    feats = FEATURES + WIND_EXTRA
+    tr = train.dropna(subset=["precipitation_target"] + feats)
+    te = test.dropna(subset=["precipitation_target"] + feats)
     wet_tr = (tr["precipitation_target"] > 0).astype(int)
     clf = HistGradientBoostingClassifier(random_state=42)
-    clf.fit(tr[FEATURES], wet_tr)
+    clf.fit(tr[feats], wet_tr)
     reg = HistGradientBoostingRegressor(random_state=42)
-    reg.fit(tr[FEATURES], tr["precipitation_target"])
-    p = clf.predict_proba(te[FEATURES])[:, 1]
-    pred = p * reg.predict(te[FEATURES])
+    reg.fit(tr[feats], tr["precipitation_target"])
+    p = clf.predict_proba(te[feats])[:, 1]
+    pred = p * reg.predict(te[feats])
     s = score(te["precipitation_target"], pred)
     naive = score(te["precipitation_target"], te["precipitation_lag24"])
     with open(MODELS / "precipitation.pkl", "wb") as f:
