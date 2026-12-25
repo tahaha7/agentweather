@@ -46,6 +46,18 @@ def read_index():
     return {}
 
 
+def fitted_features(target, current):
+    path = REGISTRY / target / f"v{current['version']}" / "model.pkl"
+    if not path.exists():
+        return None
+    with open(path, "rb") as f:
+        model = pickle.load(f)
+    if isinstance(model, dict):
+        model = model.get("classifier") or model.get("regressor")
+    names = getattr(model, "feature_names_in_", None)
+    return list(names) if names is not None else None
+
+
 def register():
     results = pd.read_csv(RESULTS)
     index = read_index()
@@ -60,17 +72,29 @@ def register():
             "naive_mae": float(row["naive_mae"]),
             "naive_rmse": float(row["naive_rmse"]),
             "features": features_for(target),
+            "train_start": "2022-11-17",
+            "train_end": CUT,
+            "validation_start": CUT,
+            "validation_end": "2026-11-16",
+            "current": True,
             "registered": str(date.today()),
         }
         current = index.get(target)
-        if current and current["model"] == meta["model"] and current["mae"] == meta["mae"]:
+        same_features = current and fitted_features(target, current) == meta["features"]
+        if same_features and current["model"] == meta["model"] and current["mae"] == meta["mae"]:
             print(f"{target}: v{current['version']} already registered")
             continue
-        if current and meta["mae"] >= current["mae"]:
+        if same_features and meta["mae"] >= current["mae"]:
             print(f"{target}: kept v{current['version']} ({current['model']}, mae {current['mae']}), "
                   f"new {meta['model']} mae {meta['mae']} is not better")
             continue
         version = current["version"] + 1 if current else 1
+        if current:
+            old_path = REGISTRY / target / f"v{current['version']}" / "metrics.json"
+            if old_path.exists():
+                old = json.loads(old_path.read_text())
+                old["current"] = False
+                old_path.write_text(json.dumps(old, indent=2))
         folder = REGISTRY / target / f"v{version}"
         folder.mkdir(parents=True, exist_ok=True)
         shutil.copy(MODELS / f"{target}.pkl", folder / "model.pkl")
@@ -207,7 +231,10 @@ def main():
     index = register()
     evaluate(index)
     if args.upload:
-        upload(index)
+        try:
+            upload(index)
+        except (Exception, SystemExit) as e:
+            print(f"Hopsworks upload skipped, local registry kept: {e}")
 
 
 if __name__ == "__main__":

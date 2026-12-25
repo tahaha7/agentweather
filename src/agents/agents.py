@@ -401,7 +401,10 @@ def main():
     STATE.write_text(json.dumps(result, indent=2, default=str))
     print(f"state saved to logs/agent_state.json, retrain={result.get('retrain')}")
     if args.upload_logs:
-        upload_logs()
+        try:
+            upload_logs()
+        except (Exception, SystemExit) as e:
+            print(f"Hopsworks log upload skipped, local logs kept: {e}")
 
 
 if __name__ == "__main__":

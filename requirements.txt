@@ -11,3 +11,4 @@ statsmodels>=0.15
 torch>=2.0
 shap>=0.46
 langgraph>=1.0
+streamlit>=1.40

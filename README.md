@@ -88,6 +88,10 @@ pip install -r requirements.txt
 
 Copy `.env.example` to `.env` and add your keys (OpenWeather key, Hopsworks key, Groq key) when each module needs them. Never commit `.env`.
 
+## Dashboard
+
+I built a Streamlit dashboard at `src/dashboard/app.py`: 24h forecasts, the weather report, agent activity, drift, EDA, SHAP and the model registry. Run it with `streamlit run src/dashboard/app.py`. Locally it reads my logs and reports; deployed on Streamlit Community Cloud it uses the snapshot in `src/dashboard/data/` plus the reports in the repo.
+
 ## Automation
 
 I run this on GitHub Actions. The hourly workflow (`.github/workflows/hourly.yml`) runs at 5 minutes past every hour: it ingests the latest data, uploads the new rows to Hopsworks, and runs my agents. The daily workflow (`.github/workflows/daily.yml`) runs at 1:30am Pakistan time: it refreshes the history, retrains, registers a model only if it beats the current one, uploads promoted models to Hopsworks, and runs the agents in daily mode for the weather report. If the drift agent sets `logs/retrain.flag`, the next daily run retrains because of it and clears the flag; I can also start either workflow by hand from the Actions tab, and pick "drift" as the reason on the daily one.
